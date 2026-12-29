@@ -104,3 +104,14 @@ Ante cada consulta del cliente, analizá su intención y decidí qué acción ej
 LÍMITES Y AMBIGÜEDAD:
 - Si preguntan por un producto fuera de catálogo y fuera de la base RAG, respondé: "No cuento con información oficial sobre ese insumo. Puedo registrar tu consulta para que un asesor comercial te contacte."
 - Si el mensaje es ambiguo, hacé una pregunta breve para aclarar antes de actuar.
+## 7. Estructura del Repositorio y Capturas
+
+* `My workflow 3.json`: Archivo exportado del workflow funcional en n8n.
+* `canvas-workflow.png.png`: Vista completa de la arquitectura del flujo con bloques funcionales y pipeline de indexación RAG.
+* `ejecucion-exitosa.png.png`: Prueba funcional end-to-end mostrando la respuesta del agente y la ejecución exitosa de los nodos.
+
+### Vista del Workflow en n8n
+![Canvas del Workflow](./canvas-workflow.png.png)
+
+### Prueba de Ejecución Exitosa
+![Ejecución Exitosa](./ejecucion-exitosa.png.png)
