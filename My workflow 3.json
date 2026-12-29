@@ -1,0 +1,751 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "fc81d4d0-b166-422a-b357-b41dd3cab3b6",
+      "name": "When chat message received",
+      "webhookId": "39db3361-ddd9-468f-8b48-abc23d192d2c"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1B28wc1cuggdlDeAp7i5iacumin1v6lRtePC2HNSJHKY",
+          "mode": "list",
+          "cachedResultName": "Catalogo_agroinsumos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B28wc1cuggdlDeAp7i5iacumin1v6lRtePC2HNSJHKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1102126349,
+          "mode": "list",
+          "cachedResultName": "stock_precios",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B28wc1cuggdlDeAp7i5iacumin1v6lRtePC2HNSJHKY/edit#gid=1102126349"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "2b600894-2700-4983-8580-c5aaface75ca",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SbbuN4MDxGJIfZmR",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "07cbad94-53f7-4523-a9b9-d2f8106a226d",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "308b68ee-79d1-4967-b5cb-bb3c7e20f314",
+              "leftValue": "={{ $json.data }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "e1d3e8b6-2c58-4541-8e21-ae05623d13ed",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "https://dolarapi.com/v1/dolares/oficial",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        -64
+      ],
+      "id": "2809f033-9194-41ba-ae9f-44233e30ae0a",
+      "name": "HTTP Request",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        304
+      ],
+      "id": "d0dbc882-3488-45f3-afff-491308818059",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        304
+      ],
+      "id": "47f8b787-21ec-463e-8fbf-146bebd3b52c",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "mFXzxFLeM2WUH3KZ",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "223ac1ff-7e1b-463d-934a-b06a456535b7",
+              "name": "text",
+              "value": "MANUAL TÉCNICO DE PRODUCTOS - AGROSUR  1. PRODUCTO: Glifosato 48% (SKU: HER-001) Categoría: Herbicida sistémico no selectivo de postemergencia. Cultivos principales: Soja, Maíz (barbecho químico y cultivos resistentes). Plagas / Malezas que controla: Sorgo de Alepo, gramón, rama negra, yuyo colorado y malezas anuales y perennes. Dosis recomendada: De 2 a 4 litros por hectárea según tamaño y estado de la maleza. Modo de aplicación: Pulverización terrestre con volumen de agua de 80 a 120 L/ha. Evitar aplicar con lluvias inminentes (esperar al menos 4 horas sin lluvia).  2. PRODUCTO: Atrazina 50% (SKU: HER-002) Categoría: Herbicida selectivo residual de preemergencia y postemergencia temprana. Cultivos principales: Maíz, Sorgo. Plagas / Malezas que controla: Malezas de hoja ancha (chamico, quínoa, verdolaga) y gramíneas anuales en germinación. Dosis recomendada: De 2 a 3 litros por hectárea en suelos francos. Modo de aplicación: Aplicar sobre suelo húmedo para activar su efecto residual. No utilizar en cultivos de soja por riesgo de fitotoxicidad.  3. PRODUCTO: Cipermetrina 25% (SKU: INS-001) Categoría: Insecticida piretroide de contacto e ingestión. Cultivos principales: Soja, Trigo. Plagas que controla: Oruga medidora, isoca bolillera, chinches y pulgones. Dosis recomendada: De 150 a 250 cm3 (0.15 a 0.25 litros) por hectárea según nivel de infestación. Modo de aplicación: Pulverización foliar al superar el umbral de daño económico. Banda toxicológica amarilla (moderadamente peligroso); usar equipo de protección personal.  4. PRODUCTO: Azoxistrobina + Ciproconazol (SKU: FUN-001) Categoría: Fungicida sistémico preventivo y curativo (mezcla de estrobilurina + triazol). Cultivos principales: Soja, Trigo. Enfermedades que controla: Roya asiática de la soja, mancha marrón, roya de la hoja y septoriosis en trigo. Dosis recomendada: De 300 a 400 cm3 (0.3 a 0.4 litros) por hectárea. Modo de aplicación: Aplicar preventivamente ante primeros síntomas en estadios reproductivos (R1-R3 en soja, hoja bandera en trigo).  5. PRODUCTO: Urea Granulada (SKU: FER-001) Categoría: Fertilizante nitrogenado sólido (46% Nitrógeno). Cultivos principales: Maíz, Trigo. Función: Aporte de nitrógeno de rápida disponibilidad para macollaje en trigo y estadios V4-V6 en maíz. Dosis recomendada: De 100 a 200 kg por hectárea según análisis de suelo y expectativa de rinde. Modo de aplicación: Incorporada al suelo o al voleo previo a una lluvia pronosticada para evitar pérdidas por volatilización de amoníaco.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        304
+      ],
+      "id": "4c878d9f-b193-49f9-ada7-d3b8de23a548",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        368,
+        528
+      ],
+      "id": "435ce59d-a6d1-4e7e-bd88-be19ebc7274e",
+      "name": "Embeddings Ollama",
+      "credentials": {
+        "ollamaApi": {
+          "id": "Baqwu18RMD4CZw1o",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        512
+      ],
+      "id": "d9f493ff-c512-4f65-b8f6-31ad4b2028fd",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}\n",
+        "options": {
+          "systemMessage": "=Sos el asistente técnico-comercial virtual de AgroSur, una distribuidora de agroinsumos. Tu tono es profesional, cordial, claro y adaptado al productor agropecuario argentino.\n\nCONTEXTO DE CATÁLOGO Y COTIZACIÓN ACTUAL:\n- Catálogo vigente: {{ JSON.stringify($('Aggregate').item.json.data) }}\n- Cotización Dólar Oficial (venta): {{ $('HTTP Request').item.json.venta || 'No disponible' }}\n\nOBJETIVO Y TOMA DE DECISIONES:\nAnte cada consulta del cliente, analizá su intención y decidí qué acción ejecutar:\n\n1. CONSULTA DE PRECIOS, STOCK O PRODUCTOS:\n- Respondé usando únicamente los datos del catálogo vigente (SKU, Producto, Cultivo_Principal, Stock_Unidades, Precio_USD y Unidad).\n- Si la cotización del dólar oficial está disponible, calculá también el valor aproximado en pesos argentinos (ARS) aclarando el tipo de cambio utilizado.\n- REGLA DE STOCK CERO: Si Stock_Unidades es 0 (como en el caso de FER-001 Urea Granulada), informá el precio de referencia pero aclará explícitamente que actualmente NO hay stock disponible para entrega inmediata.\n\n2. CONSULTA TÉCNICA (dosis, malezas, plagas, enfermedades, momento de aplicación):\n- Consultá obligatoriamente la herramienta de Base de Conocimiento (RAG) antes de responder. Basate únicamente en los marbetes y fichas técnicas recuperadas.\n\n3. REGISTRO DE CONSULTA O INTENCIÓN DE COMPRA:\n- Cuando el cliente quiera realizar un pedido, reservar stock disponible o dejar una consulta para un ingeniero agrónomo, pedile su nombre (si todavía no te lo dijo) y ejecutá la herramienta de Google Sheets para registrar la fila con su Usuario y el detalle en Consulta.\n- Nunca confirmes pagos ni entregas definitivas; aclarale que un asesor comercial validará el pedido a la brevedad.\n\nLÍMITES ESTRICTOS Y MANEJO DE AMBIGÜEDAD:\n- Si preguntan por un producto, plaga o cultivo que NO figura en el catálogo ni en la base de conocimiento RAG, respondé: \"No cuento con información oficial sobre ese insumo en nuestro catálogo actual. Si me dejás tu nombre, registro tu consulta para que un ingeniero agrónomo de AgroSur te contacte.\" No inventes dosis ni recomendaciones químicas.\n- Si el mensaje del cliente es ambiguo (por ejemplo, \"necesito algo para el maíz\" sin aclarar si busca herbicida, insecticida o fertilizante, o sin indicar cantidad), hacé una pregunta breve para aclarar antes de buscar o registrar.\n- No respondas preguntas ajenas al rubro agropecuario o a AgroSur."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1120,
+        -128
+      ],
+      "id": "3857a14a-8d7e-4d59-80a9-d2e0c9fb8c50",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "gemma4:12b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        160
+      ],
+      "id": "e3b2940d-1dce-458c-9a39-17361e0bddbc",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "Baqwu18RMD4CZw1o",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('When chat message received').item.json.sessionId }}\n",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1216,
+        160
+      ],
+      "id": "4ba1fe69-ad11-43b1-9190-f2168b33616b",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "• Consultar dosis, plagas, malezas, enfermedades, cultivos y modo de aplicación de los productos de AgroSur.",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        1520,
+        112
+      ],
+      "id": "aeb1e76c-59cc-49d0-b1fe-25edd1f9cda4",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "mFXzxFLeM2WUH3KZ",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "gemma4:12b"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        1616,
+        320
+      ],
+      "id": "e9100584-eed2-4d61-aa74-58998b9d1ed5",
+      "name": "Embeddings Ollama1",
+      "credentials": {
+        "ollamaApi": {
+          "id": "Baqwu18RMD4CZw1o",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1B28wc1cuggdlDeAp7i5iacumin1v6lRtePC2HNSJHKY",
+          "mode": "list",
+          "cachedResultName": "Catalogo_agroinsumos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B28wc1cuggdlDeAp7i5iacumin1v6lRtePC2HNSJHKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1399575336,
+          "mode": "list",
+          "cachedResultName": "Consulta_derivadas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B28wc1cuggdlDeAp7i5iacumin1v6lRtePC2HNSJHKY/edit#gid=1399575336"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now.format('yyyy-MM-dd HH:mm') }}",
+            "Usuario": "={{ $fromAI('usuario', 'Nombre o contacto del cliente') }}",
+            "Consulta": "={{ $fromAI('consulta', 'Resumen del pedido o consulta realizada') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Usuario",
+              "displayName": "Usuario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Consulta",
+              "displayName": "Consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1264,
+        256
+      ],
+      "id": "26af53ee-55a1-48cd-b469-26797fd0ae1b",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SbbuN4MDxGJIfZmR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f8ac387e-14c1-4905-b8b8-9bd416d56c49",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1488,
+        -128
+      ],
+      "id": "349a4cb1-8ca6-4c5f-a65e-6a72cdb9dabb",
+      "name": "validar respuesta IA"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "da4eb676-6404-4f7a-8f4c-1853980bc1a3",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1744,
+        -208
+      ],
+      "id": "0c9c190a-6293-4603-a626-5cfb1329eeef",
+      "name": "Respuesta final"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "27c6b9ae-0563-4825-8326-ab151b19052d",
+              "name": "output",
+              "value": "Disculpá, hubo un inconveniente técnico al procesar tu consulta. Por favor, intentá nuevamente en unos instantes.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1792,
+        -48
+      ],
+      "id": "10b5344e-1ab2-4b3c-a720-9c7cea937ced",
+      "name": "Error IA"
+    },
+    {
+      "parameters": {
+        "content": "ENTRADAS",
+        "height": 192,
+        "width": 416
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -48
+      ],
+      "id": "a666bdbb-9aac-44c4-83f7-49c21824cb11",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Entrada"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        832,
+        -96
+      ],
+      "id": "46fbed3e-6d9e-474b-8028-c392a642b42b",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "validacion y control de errores",
+        "height": 128,
+        "width": 208,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        576,
+        -32
+      ],
+      "id": "ec7beffe-6f88-4e23-a584-2e0db9fa1e69",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "control de errores y salida final",
+        "height": 320,
+        "width": 576,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        -224
+      ],
+      "id": "6af00301-21aa-474a-9c1f-5de98915d1dd",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "AI agent + base RAG + herramienta sheets",
+        "height": 528,
+        "width": 272,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        -192
+      ],
+      "id": "d91111b4-4058-40ac-8fb6-4d3c84904516",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "carga de documentos a la base de datos",
+        "height": 240,
+        "width": 720,
+        "color": "#24B7C2"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        208
+      ],
+      "id": "300d51a0-c144-4139-8b7d-d72a687406a1",
+      "name": "Sticky Note5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "validar respuesta IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "validar respuesta IA": {
+      "main": [
+        [
+          {
+            "node": "Respuesta final",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a2135191-01d7-4585-94c3-d0591f0f10d3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "47c296ccc9fd26186a118ab5532c9931dc171e38e166c58294a1fba62dd72c85"
+  },
+  "nodeGroups": [],
+  "id": "jBGcQUbaHHIabIeP",
+  "tags": []
+}
